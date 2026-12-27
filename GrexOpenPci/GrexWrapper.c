@@ -12,8 +12,9 @@
  * Who sets the bus up:
  *  - Expansion board entries 8512 / 101 exist already: a firmware with its own PCI library (a real G-REX with the
  *    Phase5 cybpci.library) has scanned the bus and handed out the addresses. They are taken over as they are.
- *  - Otherwise, on the SpeedUP PPC 1200 with its own firmware (resident module "sup1200.loader" present): this
- *    back end does what the Phase5 library does at start - reset pulse on the PCI side, scan, address hand-out
+ *  - Otherwise, on the SpeedUP PPC 1200 with its own firmware (resident module "sup1200.loader" present, the card
+ *    answers at its register page and its mode setting says "compatible" - only then the card presents this
+ *    bridge): this back end does what the Phase5 library does at start - reset pulse on the PCI side, scan, address hand-out
  *    (pcicore.c), bridge set-up, and the expansion board entries by which other software finds the bridge and
  *    the ranges.
  *  - Otherwise there is no such bus: nothing is read at the bridge addresses.
@@ -36,6 +37,11 @@ extern struct OpenPciLib *OpenPciBase;
 #define P5_RESET   0x00F60000UL     /* card register: bit 7 = set/clear, bit 1 = reset line of the PCI side */
 #define P5_MANUFACTURER 8512
 #define P5_PRODUCT_PCI  101
+#define SUP_ID_REG   0xD0000000UL   /* SpeedUP PPC 1200: identification word of its register page */
+#define SUP_ID       0x53555031UL
+#define SUP_MODE_REG 0xD0000220UL   /* first long of the settings in use; top byte = mode, 0 = compatible */
+#define DMA_START    0x40000000UL   /* memory of the card: the only memory the devices reach */
+#define DMA_END      0x80000000UL
 
 static struct pcicore_bus grex_bus;
 static int grex_keep;               /* 1 = addresses were handed out by somebody else */
@@ -85,7 +91,8 @@ unsigned short GREXFindBus(void)
     if (FindConfigDev(0, P5_MANUFACTURER, P5_PRODUCT_PCI)) {
         grex_keep = 1;
         found = 1;
-    } else if (FindResident((STRPTR)"sup1200.loader")) {
+    } else if (FindResident((STRPTR)"sup1200.loader") && *(volatile ULONG *)SUP_ID_REG == SUP_ID &&
+               (*(volatile ULONG *)SUP_MODE_REG >> 24) == 0) {
         grex_keep = 0;
         found = pcicore_bridge_present(&hw);
     }
@@ -363,11 +370,18 @@ void GREXpci_rem_intserver(struct Interrupt *PciInterrupt, struct pci_dev *pcide
         RemIntServer(INTB_PORTS, PciInterrupt);
 }
 
-/* The devices reach all memory of the machine at its own addresses. */
+/* The devices reach only the memory of the card (40000000-7FFFFFFF), at its own addresses - not chip memory and
+ * nothing on the main board. Memory from anywhere else is given back and the call fails. */
 APTR GREXpci_allocdma_mem(unsigned long size, unsigned long flags)
 {
+    APTR memory = AllocMem(size, MEMF_PUBLIC | MEMF_FAST);
+
     (void)flags;
-    return AllocMem(size, MEMF_PUBLIC);
+    if (memory && ((ULONG)memory < DMA_START || (ULONG)memory > DMA_END - size || size > DMA_END - DMA_START)) {
+        FreeMem(memory, size);
+        memory = 0;
+    }
+    return memory;
 }
 
 void GREXpci_freedma_mem(APTR buffer, unsigned long size)
