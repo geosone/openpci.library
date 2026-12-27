@@ -2,7 +2,7 @@
  * $Id: openpci.library_VERSION.h,v 1.3 2005/03/25 20:00:00 titan Exp $
  */
 
-#ifdef __SASC
+#if defined(__SASC) || (defined(__GNUC__) && !defined(__MORPHOS__))
 #define	VER		"2.1beta4 68k"
 #else
 #define	VER		"2.1beta4 MorphOS"

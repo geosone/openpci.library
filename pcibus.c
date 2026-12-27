@@ -23,6 +23,11 @@
 #include "PrometheusOpenPci/PrometheusWrapper.h"
 #endif
 
+/* Bridge of the Phase5 G-REX kind, driven directly (GrexOpenPci/): built with -D__GrexWrapper__ */
+#ifdef __GrexWrapper__
+#include "GrexOpenPci/GrexWrapper.h"
+#endif
+
 /* Return the bus type found */
 unsigned short pci_bus(void)
 {
@@ -46,6 +51,10 @@ unsigned short FindPCIBus(void)
     }
 #endif
    
+#ifdef __GrexWrapper__
+    pcibus = GREXFindBus();
+#endif
+
    // PciBus found
    OpenPciBase->bus=pcibus;
    return(pcibus);
@@ -79,6 +88,15 @@ BOOL ASM OpenPCIBus(REG(d0,int pcibus))
 
         if (pcibus & PegasosBus)
            DEBUG(dprintf("Pegasos Bus detected\n")); 
+
+#ifdef __GrexWrapper__
+        if (pcibus & (GrexA1200Bus | GrexA4000Bus))
+        {
+            if (GREXWrapper() == TRUE)
+                return GREXpcidev();
+            return FALSE;
+        }
+#endif
 
 #ifdef __PrometheusWrapper__                
         /* Prometheus BUS */

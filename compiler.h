@@ -24,6 +24,15 @@
 #define REG(reg,arg) arg __asm(#reg)
 #define LIB
 #define ASM
+/* m68k-amigaos GCC: no data base register to load, no alignment keyword */
+#ifdef __saveds
+#undef __saveds
+#endif
+#define __saveds
+#ifdef __aligned
+#undef __aligned
+#endif
+#define __aligned
 #endif
 #else
 #define REG(reg,arg) register __ ## reg arg

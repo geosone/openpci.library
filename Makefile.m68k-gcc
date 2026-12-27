@@ -1,0 +1,39 @@
+# openpci.library for 68k AmigaOS with m68k-amigaos-gcc, with the back end for a PCI bridge of the Phase5 G-REX
+# kind (GrexOpenPci/). No C library, no start-up code: the result can also be started from a ROM.
+#   make -f Makefile.m68k-gcc [OUT=<directory>] [all | tools]
+# tools: the three variants of OpenPciInfo (device list; with hex dump of the configuration space; with a test of
+# obtain / release). They use the C library and the call headers in gcc-include/ (generated from fd/openpci_lib.fd
+# with fd2sfd and sfdc).
+CC      = m68k-amigaos-gcc
+OUT     = build-m68k
+CFLAGS  = -m68020-60 -O1 -fno-toplevel-reorder -nostartfiles -nostdlib -D__GrexWrapper__ -I.
+# openpci.c first: its first function makes the file return at once when it is started as a program
+SRC     = openpci.c openpcifunctable.c pcibus.c pci_find.c pci_in_out.c pci_interrupt.c pci_readwrite_config.c \
+          pci_set_master.c pci_allocfree_dma_mem.c pci_logictophysic_addr.c pci_obtainrelease_card.c \
+          GrexOpenPci/GrexWrapper.c GrexOpenPci/pcicore.c
+HDR     = $(wildcard *.h) $(wildcard GrexOpenPci/*.h) $(wildcard libraries/*.h) $(wildcard internlibraries/*.h)
+
+TOOLS   = $(OUT)/OpenPciInfo $(OUT)/OpenPciInfoHexDump $(OUT)/OpenPciInfoObtain
+TFLAGS  = -noixemul -m68020 -O1 -Igcc-include -I.
+
+all: $(OUT)/openpci.library
+tools: $(TOOLS)
+
+$(OUT)/OpenPciInfo: openpciinfo/OpenPciInfo.c openpciinfo/pcibusinfo.h openpciinfo/pcihdr.h
+	mkdir -p $(OUT)
+	$(CC) $(TFLAGS) -Iopenpciinfo -o $@ $<
+
+$(OUT)/OpenPciInfoHexDump: openpciinfo_HexDumpPCI/OpenPciInfo.c openpciinfo_HexDumpPCI/pcibusinfo.h
+	mkdir -p $(OUT)
+	$(CC) $(TFLAGS) -Iopenpciinfo_HexDumpPCI -o $@ $<
+
+$(OUT)/OpenPciInfoObtain: openpciinfo_TstObtainRelease/OpenPciInfo.c openpciinfo_TstObtainRelease/pcibusinfo.h
+	mkdir -p $(OUT)
+	$(CC) $(TFLAGS) -Iopenpciinfo_TstObtainRelease -o $@ $<
+
+$(OUT)/openpci.library: $(SRC) $(HDR)
+	mkdir -p $(OUT)
+	$(CC) $(CFLAGS) -o $@ $(SRC) -lgcc
+
+clean:
+	rm -f $(OUT)/openpci.library $(TOOLS)

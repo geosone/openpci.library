@@ -8,6 +8,9 @@
 
 #ifdef __GNUC__ /* GCC */
 #define __FUNC__ __FUNCTION__
+#ifndef __MORPHOS__
+#include <stdio.h>      /* before "dprintf" becomes a macro below: the C library declares a function of that name */
+#endif
 #endif
 
 #ifndef __MORPHOS__

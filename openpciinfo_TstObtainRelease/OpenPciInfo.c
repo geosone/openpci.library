@@ -38,7 +38,7 @@
 #include <proto/openpci.h>
 #include <libraries/openpci.h>
 
-#include "PCIBusInfo.h"
+#include "pcibusinfo.h"	/* file name as it is in the archive (matters where file names are case sensitive) */
 
 #ifdef LATTICE
 //int CXBRK(void) { return(0); }  /* Disable Lattice CTRL/C handling */

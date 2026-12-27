@@ -16,7 +16,7 @@ struct  pci_dev *pci_find_device( unsigned short vendor, unsigned short device, 
 	{
 		OpenPciBase->pcidev=OpenPciBase->root;
 	}else
-		OpenPciBase->pcidev=OpenPciBase->pcidev->next;
+		OpenPciBase->pcidev=pcidev->next;	/* behind the caller's device (was: behind the library's own cursor) */
 	
 	/* If the vendor and the device is at 0xffff we give the first founded device */
 	if(vendor==0xffff && device==0xffff)
@@ -48,7 +48,7 @@ struct  pci_dev *pci_find_class( unsigned long class,  struct  pci_dev *pcidev)
 	{
 		OpenPciBase->pcidev=OpenPciBase->root;
 	}else
-		OpenPciBase->pcidev=OpenPciBase->pcidev->next;
+		OpenPciBase->pcidev=pcidev->next;	/* behind the caller's device */
 
 	
 	while(OpenPciBase->pcidev)

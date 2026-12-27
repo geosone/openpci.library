@@ -24,9 +24,13 @@ struct ExecBase *SysBase;
 BPTR SegList;
 struct Library *UtilityBase = NULL;
 struct DosLibrary  *DOSBase = NULL;
+#if defined(__GNUC__) && !defined(__MORPHOS__)
+struct ExpansionBase *ExpansionBase = NULL;	/* the type the m68k-amigaos GCC headers declare */
+#else
 struct Library   *ExpansionBase = NULL;
+#endif
 
-#ifdef __SASC
+#if defined(__SASC) || (defined(__GNUC__) && !defined(__MORPHOS__))
 	struct LocaleBase *LocaleBase = 0;
 	struct Device *TimerBase = 0;
 #else

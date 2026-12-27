@@ -26,7 +26,7 @@
 #define ULONG unsigned long
 #endif
 
-#ifdef __GNUC__
+#if defined(__GNUC__) && defined(__MORPHOS__)
 extern struct Library   *ExpansionBase;
 #endif
 
