@@ -14,7 +14,7 @@ Who sets the bus up: if expansion board entries 8512 / 101 exist (a firmware wit
 it), the addresses are taken over; on the SpeedUP PPC 1200 with its own firmware the back end does the set-up and
 makes those entries (only when the card's mode setting says it presents this bridge); otherwise no bus is reported and nothing is read at the bridge addresses.
 
-Build: `make -f Makefile.m68k-gcc` in the top directory (m68k-amigaos-gcc, no C library, no start-up code).
+Build: CMake, see `README.md` in the top directory (m68k-amigaos-gcc, no C library, no start-up code).
 The frame needed a few changes to build with that compiler; they are marked in the sources.
 
 State: runs in an emulator (FS-UAE with a model of the card) - device list and configuration reads, through
