@@ -13,8 +13,8 @@
  *  - Expansion board entries 8512 / 101 exist already: a firmware with its own PCI library (a real G-REX with the
  *    Phase5 cybpci.library) has scanned the bus and handed out the addresses. They are taken over as they are.
  *  - Otherwise, on the SpeedUP PPC 1200 with its own firmware (resident module "sup1200.loader" present, the card
- *    answers at its register page and its mode setting says "compatible" - only then the card presents this
- *    bridge): this back end does what the Phase5 library does at start - reset pulse on the PCI side, scan, address hand-out
+ *    answers at its register page and its setting "PCI presentation" says "G-REX compatible" - only then the
+ *    card presents this bridge): this back end does what the Phase5 library does at start - reset pulse on the PCI side, scan, address hand-out
  *    (pcicore.c), bridge set-up, and the expansion board entries by which other software finds the bridge and
  *    the ranges.
  *  - Otherwise there is no such bus: nothing is read at the bridge addresses.
@@ -39,7 +39,7 @@ extern struct OpenPciLib *OpenPciBase;
 #define P5_PRODUCT_PCI  101
 #define SUP_ID_REG   0xD0000000UL   /* SpeedUP PPC 1200: identification word of its register page */
 #define SUP_ID       0x53555031UL
-#define SUP_MODE_REG 0xD0000220UL   /* first long of the settings in use; top byte = mode, 0 = compatible */
+#define SUP_PCI_REG  0xD0000236UL   /* settings in use, byte 22 "PCI presentation": 0 = G-REX compatible */
 #define DMA_START    0x40000000UL   /* memory of the card: the only memory the devices reach */
 #define DMA_END      0x80000000UL
 
@@ -92,7 +92,7 @@ unsigned short GREXFindBus(void)
         grex_keep = 1;
         found = 1;
     } else if (FindResident((STRPTR)"sup1200.loader") && *(volatile ULONG *)SUP_ID_REG == SUP_ID &&
-               (*(volatile ULONG *)SUP_MODE_REG >> 24) == 0) {
+               *(volatile UBYTE *)SUP_PCI_REG == 0) {
         grex_keep = 0;
         found = pcicore_bridge_present(&hw);
     }
