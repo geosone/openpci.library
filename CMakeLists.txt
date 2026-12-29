@@ -1,5 +1,5 @@
 # openpci.library for 68k AmigaOS, built with m68k-amigaos-gcc, with the back end for a PCI bridge of the
-# Phase5 G-REX kind (GrexOpenPci/), the three OpenPciInfo tools, lspci (tools/) and cybpci.library (cybpci/:
+# Phase5 G-REX kind (GrexOpenPci/), the three OpenPciInfo tools, lspci and PCIScan (tools/) and cybpci.library (cybpci/:
 # the interface of the Phase5 G-REX PCI library as a layer on top of openpci.library).
 #
 #   cmake -S . -B build && cmake --build build
@@ -67,17 +67,23 @@ if(OPENPCI_TOOLS)
             VERBATIM)
         list(APPEND OPENPCI_TOOL_FILES "${OPENPCI_OUT}/${name}")
     endforeach()
-    # lspci: device list in the manner of the pciutils program
-    file(GLOB lspci_headers "${S}/libraries/*.h" "${S}/gcc-include/*/*.h")
-    add_custom_command(
-        OUTPUT "${OPENPCI_OUT}/lspci"
-        COMMAND ${CMAKE_COMMAND} -E make_directory "${OPENPCI_OUT}"
-        COMMAND ${OPENPCI_ENV} "${OPENPCI_CC}" -noixemul -m68020 -O1 -Wall "-I${S}/gcc-include" "-I${S}"
-                -o "${OPENPCI_OUT}/lspci" "${S}/tools/lspci.c"
-        DEPENDS "${S}/tools/lspci.c" ${lspci_headers}
-        COMMENT "lspci (tool of openpci.library)"
-        VERBATIM)
-    list(APPEND OPENPCI_TOOL_FILES "${OPENPCI_OUT}/lspci")
+    # lspci: device list in the manner of the pciutils program; PCIScan: the same devices in the layout of
+    # the G-REX scan tool
+    file(GLOB own_tool_headers "${S}/libraries/*.h" "${S}/gcc-include/*/*.h" "${S}/tools/*.h")
+    foreach(pair "lspci:lspci" "pciscan:PCIScan")
+        string(REPLACE ":" ";" pair "${pair}")
+        list(GET pair 0 source)
+        list(GET pair 1 name)
+        add_custom_command(
+            OUTPUT "${OPENPCI_OUT}/${name}"
+            COMMAND ${CMAKE_COMMAND} -E make_directory "${OPENPCI_OUT}"
+            COMMAND ${OPENPCI_ENV} "${OPENPCI_CC}" -noixemul -m68020 -O1 -Wall "-I${S}/gcc-include" "-I${S}"
+                    -o "${OPENPCI_OUT}/${name}" "${S}/tools/${source}.c"
+            DEPENDS "${S}/tools/${source}.c" ${own_tool_headers}
+            COMMENT "${name} (tool of openpci.library)"
+            VERBATIM)
+        list(APPEND OPENPCI_TOOL_FILES "${OPENPCI_OUT}/${name}")
+    endforeach()
     add_custom_target(openpci_tools ALL DEPENDS ${OPENPCI_TOOL_FILES})
 endif()
 

@@ -16,6 +16,8 @@ library of the card; the card's `cybpci.library` is only a layer that translates
   `fd/openpci_lib.fd`.
 - The three `OpenPciInfo` tools build with GCC.
 - `tools/lspci.c`: `lspci`, a device list in the manner of the pciutils program (below).
+- `tools/pciscan.c`: `PCIScan`, the same devices as one block each, in the layout the scan tool of the
+  Phase5 G-REX prints (written anew on top of this library). No arguments; return codes 0, 5 (no bus), 20.
 - `cybpci/`: `cybpci.library`, the interface of the Phase5 G-REX PCI library (version 2.2) as a layer that
   translates its calls into this library - for software written for the G-REX. Nothing of the Phase5
   library is in it.
@@ -31,7 +33,7 @@ The published source had only the Prometheus back end; it is untouched and still
 
 Needs m68k-amigaos-gcc (default place `/opt/amiga/bin`, else `-DM68K_BIN=<directory>`). Results in `build/out`
 (`-DOPENPCI_OUT=<directory>` for another place): `openpci.library`, `OpenPciInfo`, `OpenPciInfoHexDump`,
-`OpenPciInfoObtain`, `lspci`, `cybpci.library`. `-DOPENPCI_TOOLS=OFF` leaves the tools out,
+`OpenPciInfoObtain`, `lspci`, `PCIScan`, `cybpci.library`. `-DOPENPCI_TOOLS=OFF` leaves the tools out,
 `-DOPENPCI_CYBPCI=OFF` the second library. The directory can also be taken into another
 CMake project with `add_subdirectory()`.
 
@@ -61,7 +63,8 @@ devices cannot be read.
 
 Runs in an emulator (FS-UAE with a model of the card): device list, configuration reads and writes, bus master
 switch, obtain / release; `lspci` in all its forms (the model's devices have no capability list, so that
-part of `VERBOSE` has only been run on "none"). Not tried: real hardware, I/O space access, interrupt servers, DMA memory hand-out.
+part of `VERBOSE` has only been run on "none"). `PCIScan` shows the same slots, command values, addresses and sizes
+as the G-REX tool run on the same model through `cybpci.library`. Not tried: real hardware, I/O space access, interrupt servers, DMA memory hand-out.
 Known and left alone: `FreePciDevStruct` in the frame touches a list element after freeing it.
 
 ## Licence
