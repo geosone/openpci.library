@@ -1,3 +1,9 @@
+o 29.12.2026 2.1 (fork of the SpeedUP PPC 1200 project)
+  - "beta" taken out of the version text; nothing else differs from the state before.
+  - Since 2.1beta4 in this fork: CMake build, back end for the SpeedUP PPC 1200 card bridge (G-REX form),
+    cybpci.library as a layer on top (cybpci/), tools lspci and PCIScan (tools/). Tested in an emulator only,
+    not on hardware; the Mediator, Prometheus and Pegasos parts are unchanged and were not run.
+
 o 08.10.2009 2.1beta4
   - Mediator : Removed requirement of GFX card for DMA buffer (if no GFX card DMA allocation
     disabled and return NULL).
