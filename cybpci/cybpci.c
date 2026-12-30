@@ -508,7 +508,7 @@ static const ULONG init_table[] = {
     sizeof(struct CybBase), (ULONG)functions, 0, (ULONG)L_Init
 };
 
-extern const struct Resident cybpci_resident;
+extern const struct Resident cybpci_resident __attribute__((aligned(4)));
 const struct Resident cybpci_resident = {
     RTC_MATCHWORD, (struct Resident *)&cybpci_resident, (APTR)(&cybpci_resident + 1),
     RTF_AUTOINIT | RTF_COLDSTART, LIB_VERSION, NT_LIBRARY, 0,
